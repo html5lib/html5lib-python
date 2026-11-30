@@ -109,3 +109,20 @@ def test_template_before_body_keeps_text_content():
     template = doc.getElementsByTagName("template")[0]
     assert template.parentNode.localName == "head"
     assert [c.data for c in template.childNodes if getattr(c, "data", None) is not None] == ["hi"]
+
+
+def test_nested_templates_restore_insertion_mode():
+    doc = parse("<template><template>a</template>b</template><p>c",
+                treebuilder="dom", namespaceHTMLElements=False)
+    outer, inner = doc.getElementsByTagName("template")
+    assert outer.parentNode.localName == "head"
+    assert inner.parentNode is outer
+    assert doc.getElementsByTagName("p")[0].parentNode.localName == "body"
+
+
+def test_eof_with_nested_open_templates():
+    # Used to trip the "phase not reprocessed" assertion in mainLoop.
+    parser = HTMLParser()
+    parser.parse("<table><template><tr><template><td></template></tr></template></table>")
+    parser.parse("<template><template><template>")
+    assert parser.errors

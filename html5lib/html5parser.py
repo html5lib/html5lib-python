@@ -132,6 +132,8 @@ class HTMLParser(object):
         self.log = []  # only used with debug mode
         # "quirks" / "limited quirks" / "no quirks"
         self.compatMode = "no quirks"
+        # Insertion mode to return to when each open <template> is closed.
+        self.templatePhases = []
 
         if self.innerHTMLMode:
             self.innerHTML = self.container.lower()
@@ -755,7 +757,7 @@ class InHeadPhase(Phase):
         # implement the template content document fragment).
         self.tree.insertElement(token)
         self.parser.framesetOK = False
-        self.parser.originalPhase = self.parser.phase
+        self.parser.templatePhases.append(self.parser.phase)
         self.parser.phase = self.parser.phases["inTemplate"]
 
     def startTagOther(self, token):
@@ -939,8 +941,16 @@ class InTemplatePhase(Phase):
     __slots__ = tuple()
 
     def processEOF(self):
+        # Close every open template at once and go back to the mode that was
+        # active before the outermost one, so EOF is not reprocessed in this
+        # phase again.
         self.parser.parseError("eof-in-template")
-        self.endTagTemplate(impliedTagToken("template"))
+        for i, node in enumerate(self.tree.openElements):
+            if node.nameTuple == (namespaces["html"], "template"):
+                del self.tree.openElements[i:]
+                break
+        self.parser.phase = self.parser.templatePhases[0]
+        del self.parser.templatePhases[:]
         return True
 
     def processComment(self, token):
@@ -960,18 +970,18 @@ class InTemplatePhase(Phase):
 
     def endTagTemplate(self, token):
         for i, node in enumerate(reversed(self.tree.openElements)):
-            if node.name == "template":
+            if node.nameTuple == (namespaces["html"], "template"):
                 del self.tree.openElements[-(i + 1):]
                 break
         else:
             self.parser.parseError("unexpected-end-tag", {"name": "template"})
             return
-        self.parser.phase = self.parser.originalPhase
+        self.parser.phase = self.parser.templatePhases.pop()
 
     def endTagOther(self, token):
         # Pop a matching open element inside the template when present.
         for node in reversed(self.tree.openElements):
-            if node.name == "template":
+            if node.nameTuple == (namespaces["html"], "template"):
                 self.parser.parseError("unexpected-end-tag", {"name": token["name"]})
                 return
             if node.name == token["name"]:
