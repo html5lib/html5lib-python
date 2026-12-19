@@ -13,7 +13,9 @@ from six.moves import http_client, urllib
 
 from html5lib._inputstream import (BufferedStream, HTMLInputStream,
                                    HTMLUnicodeInputStream, HTMLBinaryInputStream)
+from html5lib._tokenizer import HTMLTokenizer
 from html5lib._utils import supports_lone_surrogates
+from html5lib.constants import EOF
 
 
 def test_basic():
@@ -179,6 +181,28 @@ def test_position2():
     assert stream.position() == (2, 0)
     assert stream.char() == "d"
     assert stream.position() == (2, 1)
+
+
+def test_tokenizer_reports_final_text_chunk_offset():
+    tokenizer = HTMLTokenizer(StringIO("klas katt"))
+    assert [(token["data"], tokenizer.stream.chunkOffset) for token in tokenizer] == [
+        ("klas katt", 9),
+    ]
+
+
+def test_stream_preserves_final_chunk_at_eof():
+    stream = HTMLUnicodeInputStreamShortChunk("ab\r\ncd")
+    assert stream.charsUntil('x') == "ab\ncd"
+    assert stream.position() == (2, 2)
+    assert stream.char() is EOF
+    assert stream.char() is EOF
+    assert stream.position() == (2, 2)
+
+    stream.unget("d")
+    assert stream.position() == (2, 1)
+    assert stream.char() == "d"
+    assert stream.char() is EOF
+    assert stream.position() == (2, 2)
 
 
 def test_python_issue_20007():

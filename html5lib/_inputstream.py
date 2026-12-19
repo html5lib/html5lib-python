@@ -250,12 +250,6 @@ class HTMLUnicodeInputStream(object):
         if chunkSize is None:
             chunkSize = self._defaultChunkSize
 
-        self.prevNumLines, self.prevNumCols = self._position(self.chunkSize)
-
-        self.chunk = ""
-        self.chunkSize = 0
-        self.chunkOffset = 0
-
         data = self.dataStream.read(chunkSize)
 
         # Deal with CR LF and surrogates broken across chunks
@@ -263,8 +257,11 @@ class HTMLUnicodeInputStream(object):
             data = self._bufferedCharacter + data
             self._bufferedCharacter = None
         elif not data:
-            # We have no more data, bye-bye stream
+            # Keep the last chunk so the EOF position and unget still work.
+            self.chunkOffset = self.chunkSize
             return False
+
+        self.prevNumLines, self.prevNumCols = self._position(self.chunkSize)
 
         if len(data) > 1:
             lastv = ord(data[-1])
@@ -281,6 +278,7 @@ class HTMLUnicodeInputStream(object):
 
         self.chunk = data
         self.chunkSize = len(data)
+        self.chunkOffset = 0
 
         return True
 

@@ -18,6 +18,7 @@ Features:
 
 Bug fixes:
 
+* Keep the last text chunk and its offset at the end of the input stream. (#571)
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
 
