@@ -20,6 +20,8 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Serialize ``<plaintext>`` contents as raw text without an end tag. (#617)
+  (Thank you, Aryan Randeriya!)
 
 1.1
 ~~~
