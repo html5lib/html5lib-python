@@ -240,6 +240,7 @@ class HTMLSerializer(object):
         self.encoding = encoding
         in_cdata = False
         self.errors = []
+        after_pre = False
 
         if encoding and self.inject_meta_charset:
             from .filters.inject_meta_charset import Filter
@@ -264,6 +265,9 @@ class HTMLSerializer(object):
 
         for token in treewalker:
             type = token["type"]
+            if after_pre and type in ("Characters", "SpaceCharacters") and token["data"].startswith("\n"):
+                yield self.encodeStrict("\n")
+            after_pre = type == "StartTag" and token["name"] in ("pre", "textarea", "listing")
             if type == "Doctype":
                 doctype = "<!DOCTYPE %s" % token["name"]
 

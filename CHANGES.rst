@@ -20,6 +20,8 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Preserve a leading newline when serializing ``<pre>``, ``<textarea>``, and
+  ``<listing>`` elements. (#618) (Thank you, Aryan Randeriya!)
 
 1.1
 ~~~

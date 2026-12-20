@@ -7,6 +7,7 @@ import pytest
 
 from .support import get_data_files
 
+from html5lib import parseFragment
 from html5lib import constants
 from html5lib.filters.lint import Filter as Lint
 from html5lib.serializer import HTMLSerializer, serialize
@@ -202,6 +203,12 @@ def testEntityNoResolve(lxml_parser):
     result = serialize(tree, tree="lxml", omit_optional_tags=False,
                                   resolve_entities=False)
     assert result == '<!DOCTYPE html SYSTEM "about:legacy-compat"><html>&beta;</html>'
+
+
+def testPreLeadingNewline():
+    fragment = parseFragment("<pre>\n\nfoo</pre>", treebuilder="etree")
+    result = serialize(fragment, tree="etree", omit_optional_tags=False)
+    assert result == "<pre>\n\nfoo</pre>"
 
 
 def param_serializer():
