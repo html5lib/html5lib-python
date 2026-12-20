@@ -10,6 +10,8 @@ from .constants import rcdataElements, entities, xmlEntities
 from . import treewalkers, _utils
 from xml.sax.saxutils import escape
 
+rcdataElements = rcdataElements | {"plaintext"}
+
 _quoteAttributeSpecChars = "".join(spaceCharacters) + "\"'=<>`"
 _quoteAttributeSpec = re.compile("[" + _quoteAttributeSpecChars + "]")
 _quoteAttributeLegacy = re.compile("[" + _quoteAttributeSpecChars +
@@ -350,6 +352,8 @@ class HTMLSerializer(object):
                     in_cdata = False
                 elif in_cdata:
                     self.serializeError("Unexpected child element of a CDATA element")
+                if name == "plaintext":
+                    continue
                 yield self.encodeStrict("</%s>" % name)
 
             elif type == "Comment":
