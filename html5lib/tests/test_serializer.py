@@ -7,6 +7,7 @@ import pytest
 
 from .support import get_data_files
 
+from html5lib import parseFragment
 from html5lib import constants
 from html5lib.filters.lint import Filter as Lint
 from html5lib.serializer import HTMLSerializer, serialize
@@ -114,6 +115,12 @@ def testCdataCharacters():
 def testCharacters():
     test_serializer([["Characters", "\u0101"]],
                     ["&amacr;"], {"encoding": "iso-8859-1"})
+
+
+def testPlaintextSerialization():
+    fragment = parseFragment("<plaintext>plain", treebuilder="etree")
+    result = serialize(fragment, tree="etree", omit_optional_tags=False)
+    assert result == "<plaintext>plain"
 
 
 def testStartTagName():
