@@ -5,6 +5,7 @@ from six.moves import http_client, urllib
 
 import codecs
 import re
+from collections import deque
 from io import BytesIO, StringIO
 
 import webencodings
@@ -191,7 +192,7 @@ class HTMLUnicodeInputStream(object):
         self.chunk = ""
         self.chunkSize = 0
         self.chunkOffset = 0
-        self.errors = []
+        self.errors = deque()
 
         # number of (complete) lines in previous chunks
         self.prevNumLines = 0

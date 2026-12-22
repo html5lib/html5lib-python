@@ -87,6 +87,14 @@ def test_no_duplicate_clone():
     assert len(frag) == 2
 
 
+def test_many_invalid_codepoints():
+    # More than one input chunk, so that errors from several chunks are queued at once
+    parser = HTMLParser()
+    doc = parser.parse("<!DOCTYPE html><p>" + "\x01" * 50000)
+    assert [code for _, code, _ in parser.errors] == ["invalid-codepoint"] * 50000
+    assert doc[1][0].text == "\x01" * 50000
+
+
 def test_self_closing_col():
     parser = HTMLParser()
     parser.parseFragment('<table><colgroup><col /></colgroup></table>')

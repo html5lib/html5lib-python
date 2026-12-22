@@ -20,6 +20,7 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Fix quadratic parse time for input containing many invalid characters.
 
 1.1
 ~~~

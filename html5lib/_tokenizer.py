@@ -64,7 +64,7 @@ class HTMLTokenizer(object):
         # instead of True and the loop will terminate.
         while self.state():
             while self.stream.errors:
-                yield {"type": tokenTypes["ParseError"], "data": self.stream.errors.pop(0)}
+                yield {"type": tokenTypes["ParseError"], "data": self.stream.errors.popleft()}
             while self.tokenQueue:
                 yield self.tokenQueue.popleft()
 
