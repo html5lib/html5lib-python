@@ -20,6 +20,8 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Read the package version in ``setup.py`` without the ``ast.Str`` class,
+  which was removed in Python 3.14. (#588)
 
 1.1
 ~~~
