@@ -95,7 +95,8 @@ def string_constant(node):
     ast.Constant in "value".
     """
     value = getattr(node, "value", getattr(node, "s", None))
-    if isinstance(value, str):
+    # On Python 2 the literal is unicode, as __init__.py uses unicode_literals.
+    if isinstance(value, (str, type(u""))):
         return value
     return None
 
