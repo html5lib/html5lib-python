@@ -64,3 +64,17 @@ def test_maintain_duplicate_attribute_order():
     for (in_name, in_value), (out_name, out_value) in zip(attrs, attrs_tok.items()):
         assert in_name == out_name
         assert in_value == out_value
+
+
+def test_unknown_named_entity_in_attribute_is_not_an_error():
+    # An unknown named reference inside an attribute value is an
+    # ambiguous ampersand, not a parse error; the text is kept as-is.
+    stream = io.StringIO('<meta content="?date=1&raw=1">')
+
+    toks = HTMLTokenizer(stream)
+    out = list(toks)
+
+    assert not [t for t in out if t['type'] == tokenTypes['ParseError']]
+    start_tags = [t for t in out if t['type'] == tokenTypes['StartTag']]
+    assert len(start_tags) == 1
+    assert start_tags[0]['data']['content'] == '?date=1&raw=1'

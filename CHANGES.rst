@@ -18,6 +18,9 @@ Features:
 
 Bug fixes:
 
+* An ampersand that does not begin a named character reference no longer
+  raises a parse error when it appears inside an attribute value, so strict
+  parsing accepts values such as ``?date=1&raw=1``. (#586)
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
 

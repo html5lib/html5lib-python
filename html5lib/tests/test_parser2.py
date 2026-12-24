@@ -91,3 +91,13 @@ def test_self_closing_col():
     parser = HTMLParser()
     parser.parseFragment('<table><colgroup><col /></colgroup></table>')
     assert not parser.errors
+
+
+def test_unknown_named_entity_in_attribute_strict():
+    # https://github.com/html5lib/html5lib-python/issues/586
+    html = ('<!doctype html><html><head><title>x</title>'
+            '<meta http-equiv="refresh" content="1; url=https://example.test/?date=1&raw=1">'
+            '</head><body></body></html>')
+    parser = HTMLParser(strict=True)
+    parser.parse(html)
+    assert not parser.errors

@@ -206,8 +206,13 @@ class HTMLTokenizer(object):
                     self.stream.unget(charStack.pop())
                     output += "".join(charStack[entityLength:])
             else:
-                self.tokenQueue.append({"type": tokenTypes["ParseError"], "data":
-                                        "expected-named-entity"})
+                # In an attribute value, an ampersand that does not match a
+                # named character reference is not a parse error; the
+                # characters are kept verbatim (see the "ambiguous ampersand"
+                # state in the HTML parsing spec).
+                if not fromAttribute:
+                    self.tokenQueue.append({"type": tokenTypes["ParseError"], "data":
+                                            "expected-named-entity"})
                 self.stream.unget(charStack.pop())
                 output = "&" + "".join(charStack)
 
