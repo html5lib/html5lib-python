@@ -767,6 +767,9 @@ class EncodingParser(object):
             if endTag:
                 data.previous()
                 self.handleOther()
+            elif data.currentByte == b"<":
+                # The outer loop advances one byte before looking for the next tag.
+                data.previous()
             return True
 
         c = data.skipUntil(spacesAngleBrackets)

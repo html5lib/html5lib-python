@@ -20,6 +20,8 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Detect an encoding declaration immediately after a stray ``<``, as in
+  ``<<meta charset=utf-8>``. (#435)
 
 1.1
 ~~~
