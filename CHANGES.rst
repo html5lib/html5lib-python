@@ -18,6 +18,8 @@ Features:
 
 Bug fixes:
 
+* Ignore ``<meta`` inside a tag name when scanning for an encoding
+  declaration. (#436)
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
 

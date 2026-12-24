@@ -755,7 +755,6 @@ class EncodingParser(object):
         return self.handlePossibleTag(False)
 
     def handlePossibleEndTag(self):
-        next(self.data)
         return self.handlePossibleTag(True)
 
     def handlePossibleTag(self, endTag):
@@ -769,16 +768,11 @@ class EncodingParser(object):
                 self.handleOther()
             return True
 
-        c = data.skipUntil(spacesAngleBrackets)
-        if c == b"<":
-            # return to the first step in the overall "two step" algorithm
-            # reprocessing the < byte
-            data.previous()
-        else:
-            # Read all attributes
+        # Once a tag name starts, only whitespace or ">" ends it.
+        data.skipUntil(spaceCharactersBytes | frozenset([b">"]))
+        attr = self.getAttribute()
+        while attr is not None:
             attr = self.getAttribute()
-            while attr is not None:
-                attr = self.getAttribute()
         return True
 
     def handleOther(self):
