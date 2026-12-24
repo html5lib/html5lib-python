@@ -17,6 +17,14 @@ def test_basic_prescan_length():
     assert 'utf-8' == stream.charEncoding[0].name
 
 
+@pytest.mark.parametrize("tag", [b"<xxx", b"</xxx", b"</x"])
+def test_prescan_skips_meta_in_tag_name(tag):
+    data = tag + b"<meta charset=iso-8859-2>"
+    assert _inputstream.EncodingParser(data).getEncoding() is None
+    data += b"<meta charset=utf-8>"
+    assert _inputstream.EncodingParser(data).getEncoding().name == "utf-8"
+
+
 def test_parser_reparse():
     data = "<title>Caf\u00E9</title><!--a--><meta charset='utf-8'>".encode('utf-8')
     pad = 10240 - len(data) + 1
