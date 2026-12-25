@@ -92,6 +92,14 @@ def test_parser_encoding(data, encoding):
     assert encoding == p.documentEncoding, errorMessage(data, encoding, p.documentEncoding)
 
 
+@pytest.mark.parametrize("prefix", [b"<", b"<<", b"<<<"])
+def test_prescan_meta_after_stray_less_than(prefix):
+    data = prefix + b"<meta charset=iso-8859-2>"
+    encoding = _inputstream.EncodingParser(data).getEncoding()
+    assert encoding is not None
+    assert encoding.name == "iso-8859-2"
+
+
 @pytest.mark.parametrize("data, encoding", param_encoding())
 def test_prescan_encoding(data, encoding):
     stream = _inputstream.HTMLBinaryInputStream(data, useChardet=False)
