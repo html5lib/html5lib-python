@@ -8,6 +8,8 @@ Unreleased yet
 
 Features:
 
+* Add the serializer option ``escape_gt_in_attrs`` to escape ``>`` in
+  attribute values. (#201)
 * Add support for the ``<wbr>`` element in the sanitizer, `which indicates
   a line break opportunity <https://html.spec.whatwg.org/#the-wbr-element>`_.
   This element is allowed by default. (#395) (Thank you, Tom Most!)

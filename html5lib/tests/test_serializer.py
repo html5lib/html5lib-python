@@ -174,6 +174,23 @@ def testLegacyQuoteAttribute(c):
     test_serializer(input_, output_, options_)
 
 
+@pytest.mark.parametrize("quoting", ["always", "spec", "legacy"])
+def testEscapeGtInAttrs(quoting):
+    input_ = [["StartTag", default_namespace, "span",
+               [{"namespace": None, "name": "title", "value": "a>b"}]]]
+    options = {"quote_attr_values": quoting}
+    test_serializer(input_, ['<span title="a>b">'], options)
+    options["escape_gt_in_attrs"] = True
+    test_serializer(input_, ['<span title="a&gt;b">'], options)
+
+
+def testEscapeBothAnglesInAttrs():
+    input_ = [["StartTag", default_namespace, "span",
+               [{"namespace": None, "name": "title", "value": "a<b>c&d"}]]]
+    options = {"escape_lt_in_attrs": True, "escape_gt_in_attrs": True}
+    test_serializer(input_, ['<span title="a&lt;b&gt;c&amp;d">'], options)
+
+
 @pytest.fixture
 def lxml_parser():
     return etree.XMLParser(resolve_entities=False)
