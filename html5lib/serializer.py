@@ -116,6 +116,7 @@ class HTMLSerializer(object):
 
     # escaping options
     escape_lt_in_attrs = False
+    escape_gt_in_attrs = False
     escape_rcdata = False
     resolve_entities = True
 
@@ -128,7 +129,8 @@ class HTMLSerializer(object):
     options = ("quote_attr_values", "quote_char", "use_best_quote_char",
                "omit_optional_tags", "minimize_boolean_attributes",
                "use_trailing_solidus", "space_before_trailing_solidus",
-               "escape_lt_in_attrs", "escape_rcdata", "resolve_entities",
+               "escape_lt_in_attrs", "escape_gt_in_attrs",
+               "escape_rcdata", "resolve_entities",
                "alphabetical_attributes", "inject_meta_charset",
                "strip_whitespace", "sanitize")
 
@@ -153,6 +155,11 @@ class HTMLSerializer(object):
 
         :arg escape_lt_in_attrs: Whether or not to escape ``<`` in attribute
             values.
+
+            Defaults to ``False``.
+
+        :arg escape_gt_in_attrs: Whether or not to escape ``>`` in attribute
+            values. Quoting is determined before escaping.
 
             Defaults to ``False``.
 
@@ -321,6 +328,8 @@ class HTMLSerializer(object):
                         v = v.replace("&", "&amp;")
                         if self.escape_lt_in_attrs:
                             v = v.replace("<", "&lt;")
+                        if self.escape_gt_in_attrs:
+                            v = v.replace(">", "&gt;")
                         if quote_attr:
                             quote_char = self.quote_char
                             if self.use_best_quote_char:
